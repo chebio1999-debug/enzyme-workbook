@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>통과 대작전</title>
+<style>
+:root{--mint:#87d9c5;--gold:#ffe28a;--pink:#ffb3c7;--sky:#9ec9ff;--text:#eef6ff}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color:var(--text);font-family:"Malgun Gothic",Arial,sans-serif;background:linear-gradient(160deg,#0c1d30,#143a5c 45%,#1d2f63);}
+#beams{position:fixed;inset:-50%;background:repeating-conic-gradient(from 0deg,#ffffff0a 0 10deg,transparent 10deg 20deg);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#bg span{position:fixed;bottom:-80px;font-size:var(--s);opacity:.85;animation:rise var(--d) linear infinite;animation-delay:var(--dl);filter:drop-shadow(0 4px 6px #0006)}
+@keyframes rise{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(var(--sw),-30vh) rotate(20deg)}50%{transform:translate(0,-60vh) rotate(-10deg)}75%{transform:translate(calc(var(--sw)*-1),-90vh) rotate(15deg)}100%{transform:translate(0,-125vh) rotate(0)}}
+main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 4% 70px}
+.badge{display:inline-block;background:#ffffff18;border:2px solid #ffffff44;border-radius:999px;padding:6px 22px;font-size:clamp(16px,1.8vw,26px);letter-spacing:6px;color:var(--mint);font-weight:bold;animation:drop .7s cubic-bezier(.2,1.5,.4,1) both}
+h1{margin:14px 0 6px;line-height:1.05;font-size:clamp(64px,10.5vw,170px);font-weight:900}
+h1 .line{display:block;white-space:nowrap}
+h1 .ch{display:inline-block;animation:drop .7s cubic-bezier(.2,1.6,.4,1) both}
+h1 .w{display:inline-block;animation:wave 2.6s ease-in-out infinite;text-shadow:0 6px 0 #0005,0 0 30px #ffffff33}
+h1 .l1 .w{color:#fff}
+h1 .l2 .w{background:linear-gradient(180deg,#fff3b0,#ffc94a 60%,#ff9d3c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 0 #0006)}
+@keyframes drop{from{transform:translateY(-120vh) rotate(-20deg)}to{transform:none}}
+@keyframes wave{0%,100%{transform:translateY(0)}20%{transform:translateY(-14px)}40%{transform:translateY(0)}}
+.sub{font-size:clamp(20px,2.4vw,38px);margin:8px 0 18px;color:#d9ecf7;animation:fade 1s 1.6s both}
+@keyframes fade{from{opacity:0;transform:translateY(20px)}}
+.medals{font-size:clamp(40px,5vw,78px);display:flex;gap:18px;margin-bottom:18px}
+.medals span{display:inline-block;animation:pop .6s cubic-bezier(.2,1.8,.4,1) both,swing 2s ease-in-out infinite}
+.medals span:nth-child(1){animation-delay:1.9s,2.5s}.medals span:nth-child(2){animation-delay:1.75s,2.7s}.medals span:nth-child(3){animation-delay:2.05s,2.9s}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes swing{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+.events{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:28px}
+.ev{background:var(--c);color:#102438;border-radius:16px;padding:8px 18px;font-weight:bold;font-size:clamp(17px,1.7vw,26px);box-shadow:0 6px 0 #0004;animation:pop .5s cubic-bezier(.2,1.8,.4,1) both;animation-delay:var(--dl)}
+.ev small{display:block;font-size:.62em;opacity:.75}
+#go{font:inherit;font-weight:900;font-size:clamp(30px,3.6vw,56px);border:0;border-radius:999px;padding:16px 56px;cursor:pointer;color:#102438;background:linear-gradient(180deg,#fff3b0,#ffc94a);box-shadow:0 8px 0 #c68a1a,0 0 0 0 #ffe28a99;animation:fade .6s 2.6s both,pulse 1.4s 3.2s infinite}
+#go:hover{filter:brightness(1.08)}
+#go:active{transform:translateY(5px);box-shadow:0 3px 0 #c68a1a}
+@keyframes pulse{0%{box-shadow:0 8px 0 #c68a1a,0 0 0 0 #ffe28a99}100%{box-shadow:0 8px 0 #c68a1a,0 0 0 26px #ffe28a00}}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:20}
+.nav{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 24px;pointer-events:none;z-index:5}
+.nav>*{pointer-events:auto}
+.nav a.btn{display:flex;align-items:center;gap:10px;text-decoration:none;color:#102438;background:var(--mint);border-radius:999px;padding:11px 22px;font-weight:bold;font-size:20px;box-shadow:0 6px 16px #0006;transition:transform .15s}
+.nav a.btn:hover{transform:scale(1.07)}
+.nav a.prev{background:#2a4c68;color:var(--text)}
+.nav .tri{font-size:24px}
+.dots{display:flex;gap:8px}
+.dots a{width:12px;height:12px;border-radius:6px;background:#ffffff44;transition:width .2s}
+.dots a.on{background:var(--gold);width:32px}
+.ghost-slot{width:150px}
+</style>
+</head>
+<body>
+<div id="beams"></div>
+<div id="bg"></div>
+<main>
+  <div class="badge">🔬 통합과학 · 과학 상식 🪐</div>
+  <h1><span class="line l1"><span class="ch" style="animation-delay:0.25s"><span class="w" style="animation-delay:1.65s">통</span></span><span class="ch" style="animation-delay:0.34s"><span class="w" style="animation-delay:1.74s">과</span></span></span><span class="line l2"><span class="ch" style="animation-delay:0.52s"><span class="w" style="animation-delay:1.92s">대</span></span><span class="ch" style="animation-delay:0.61s"><span class="w" style="animation-delay:2.01s">작</span></span><span class="ch" style="animation-delay:0.70s"><span class="w" style="animation-delay:2.10s">전</span></span></span></h1>
+  <p class="sub">통합과학 전 범위 + 과학 상식, 모둠의 힘으로 전원 통과하라!</p>
+  <div class="medals"><span>🥈</span><span>🥇</span><span>🥉</span></div>
+  <div class="events">
+    <div class="ev" style="--c:#9ec9ff;--dl:2.1s"><small>1라운드</small>🔤 초성 퀴즈</div>
+    <div class="ev" style="--c:#ffb3c7;--dl:2.2s"><small>2라운드</small>🤐 금지어</div>
+    <div class="ev" style="--c:#ffe28a;--dl:2.3s"><small>3라운드</small>🕺 몸으로 말해요</div>
+    <div class="ev" style="--c:#9be7c4;--dl:2.4s"><small>4라운드</small>🔔 골든벨</div>
+  </div>
+  <button id="go">▶ 시작!</button>
+</main>
+<nav class="nav">
+  <span class="ghost-slot"></span>
+  <div class="dots"><a class="on" href="통과대작전_시작.html" title="시작"></a><a href="통과대작전_진행방식.html" title="진행 방식"></a><a href="통과대작전_경기뽑기.html" title="대진표 추첨"></a><a href="통과대작전_화면진행.html" title="경기 진행"></a></div>
+  <a class="btn" href="통과대작전_진행방식.html">진행 방식 <span class="tri">▶</span></a>
+</nav>
+<canvas id="fx"></canvas>
+<script>
+const NEXT='통과대작전_진행방식.html';
+/* 떠오르는 생물들 */
+const EM=['🧬','🔬','🪐','🧲','⚡','🌋','🧪','🌍','⚛️','🦖','🌱','💡','🛰️','🌡️','🔭','🌊','🔋','☄️'];
+const bg=document.getElementById('bg');
+for(let i=0;i<26;i++){const s=document.createElement('span');s.textContent=EM[i%EM.length];s.style.left=(Math.random()*96)+'%';s.style.setProperty('--s',(26+Math.random()*34)+'px');s.style.setProperty('--d',(10+Math.random()*10)+'s');s.style.setProperty('--dl',(-Math.random()*20)+'s');s.style.setProperty('--sw',(Math.random()*80-40)+'px');bg.appendChild(s)}
+/* 꽃가루 */
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');let parts=[],run=false;
+function fit(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',fit);fit();
+const COL=['#ffe28a','#87d9c5','#ffb3c7','#ffffff','#9ec9ff','#ffc94a'];
+function burst(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=5+Math.random()*12;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-7,r:Math.random()*6,vr:(Math.random()-.5)*.4,w:8+Math.random()*8,h:5+Math.random()*6,c:COL[i%COL.length],l:160})}if(!run){run=true;requestAnimationFrame(tick)}}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l>0&&p.y<cv.height+40);for(const p of parts){p.vy+=.25;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()}if(parts.length)requestAnimationFrame(tick);else{run=false;cx.clearRect(0,0,cv.width,cv.height)}}
+/* 팡파르 */
+let ac=null;
+function tone(f,t,d,v=.07,type='square'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const s=ac.currentTime+t;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d+.03)}
+function fanfare(){try{ac=ac||new AudioContext();ac.resume()}catch(e){return}[392,523,659].forEach((f,i)=>tone(f,i*.13,.2));tone(784,.39,.25);tone(659,.64,.12);tone(784,.76,.7);tone(523,.76,.7,.05,'triangle')}
+let leaving=false;
+function go(){if(leaving)return;leaving=true;fanfare();burst(innerWidth/2,innerHeight*.75,180);burst(innerWidth*.2,innerHeight*.5,90);burst(innerWidth*.8,innerHeight*.5,90);setTimeout(()=>location.href=NEXT,1400)}
+document.getElementById('go').addEventListener('click',go);
+document.addEventListener('click',e=>{if(e.target.closest('#go,a'))return;try{ac=ac||new AudioContext();ac.resume()}catch(_){}burst(e.clientX,e.clientY,40)});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){e.preventDefault();go()}});
+</script>
+</body>
+</html>

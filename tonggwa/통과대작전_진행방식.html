@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>통과 대작전 · 진행 방식</title>
+<style>
+:root{--mint:#87d9c5;--gold:#ffe28a;--text:#eef6ff;--sub:#bcd8e9;--panel:#19354d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:"Malgun Gothic",Arial,sans-serif;background:radial-gradient(circle at 50% -10%,#2a5d84,#102438 60%);padding:14px 3% 84px}
+h1{margin:0;text-align:center;font-size:clamp(30px,3.2vw,52px);color:var(--gold)}
+.strip{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+.strip span{background:#ffffff14;border:1px solid #ffffff33;border-radius:999px;padding:5px 16px;font-size:clamp(15px,1.4vw,21px);color:var(--sub)}
+.strip b{color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1500px;margin:0 auto}
+.card{background:var(--panel);border-radius:18px;border-top:10px solid var(--c);padding:10px 22px 12px;animation:up .5s backwards}
+.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.2s}.card:nth-child(4){animation-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.emo{font-size:clamp(34px,3.4vw,52px)}
+.rd{font-size:clamp(14px,1.2vw,18px);color:var(--sub)}
+.nm{font-size:clamp(24px,2.4vw,36px);font-weight:bold;line-height:1.1}
+.who{margin-left:auto;background:var(--c);color:#102438;border-radius:999px;padding:4px 14px;font-weight:bold;font-size:clamp(14px,1.3vw,20px)}
+ul{margin:8px 0 0;padding-left:1.1em;font-size:clamp(16px,1.4vw,23px);line-height:1.42}
+li::marker{color:var(--c)}
+.pt{display:inline-block;margin-top:6px;background:#102438;color:var(--gold);border-radius:10px;padding:3px 14px;font-weight:bold;font-size:clamp(17px,1.55vw,24px)}
+.bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1500px;margin:12px auto 0}
+.box{background:#102438;border:2px solid #ffffff22;border-radius:16px;padding:10px 18px;font-size:clamp(15px,1.3vw,21px);line-height:1.45}
+.box b{display:block;color:var(--gold);font-size:1.1em;margin-bottom:2px}
+@media(max-width:900px){.grid,.bottom{grid-template-columns:1fr}}
+.nav{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 24px;pointer-events:none;z-index:5}
+.nav>*{pointer-events:auto}
+.nav a.btn{display:flex;align-items:center;gap:10px;text-decoration:none;color:#102438;background:var(--mint);border-radius:999px;padding:11px 22px;font-weight:bold;font-size:20px;box-shadow:0 6px 16px #0006;transition:transform .15s}
+.nav a.btn:hover{transform:scale(1.07)}
+.nav a.prev{background:#2a4c68;color:var(--text)}
+.nav .tri{font-size:24px}
+.dots{display:flex;gap:8px}
+.dots a{width:12px;height:12px;border-radius:6px;background:#ffffff44;transition:width .2s}
+.dots a.on{background:var(--gold);width:32px}
+</style>
+</head>
+<body>
+<h1>📋 진행 방식</h1>
+<div class="strip"><span><b>6모둠</b> · 4라운드</span><span>통합과학 + <b>💡 과학 상식</b></span><span>맞힌 문항 수로 점수</span><span>준비물: <b>종이와 펜</b>(골든벨용)</span></div>
+
+<div class="grid">
+  <section class="card" style="--c:#9ec9ff">
+    <div class="head"><span class="emo">🔤</span><div><div class="rd">1라운드</div><div class="nm">초성 퀴즈</div></div><span class="who">전체 모둠 · 선착순</span></div>
+    <ul>
+      <li>화면의 초성과 힌트를 보고 정답을 맞힘</li>
+      <li>먼저 손을 든 모둠이 답하고, 틀리면 다른 모둠에 기회가 넘어감</li>
+      <li>문항당 20초, 모두 12문항</li>
+    </ul>
+    <span class="pt">정답 1개 = 4점</span>
+  </section>
+  <section class="card" style="--c:#ffb3c7">
+    <div class="head"><span class="emo">🤐</span><div><div class="rd">2라운드</div><div class="nm">금지어</div></div><span class="who">뽑힌 2모둠</span></div>
+    <ul>
+      <li>대표 2명은 화면을 보고 설명하고, 나머지 모둠원은 화면을 등지고 맞힘</li>
+      <li>제시어나 금지어를 말하면 그 문항은 실패</li>
+      <li>카드당 20초, 모둠당 6문항</li>
+    </ul>
+    <span class="pt">정답 1개 = 4점</span>
+  </section>
+  <section class="card" style="--c:#ffe28a">
+    <div class="head"><span class="emo">🕺</span><div><div class="rd">3라운드</div><div class="nm">몸으로 말해요</div></div><span class="who">뽑힌 2모둠</span></div>
+    <ul>
+      <li>대표는 화면을 보고 말과 소리 없이 몸짓으로만 표현함</li>
+      <li>나머지 모둠원은 화면을 보지 않고 몸짓을 보고 맞힘</li>
+      <li>카드당 20초, 모둠당 6문항</li>
+    </ul>
+    <span class="pt">정답 1개 = 4점</span>
+  </section>
+  <section class="card" style="--c:#9be7c4">
+    <div class="head"><span class="emo">🔔</span><div><div class="rd">4라운드</div><div class="nm">골든벨</div></div><span class="who">뽑힌 2모둠</span></div>
+    <ul>
+      <li>두 모둠이 같은 문제를 동시에 풂</li>
+      <li>15초 안에 종이에 답을 쓰고 신호에 맞춰 함께 들어 올림</li>
+      <li>모두 6문항, 정확한 용어만 정답</li>
+    </ul>
+    <span class="pt">정답 1개 = 4점</span>
+  </section>
+</div>
+
+<div class="bottom">
+  <div class="box"><b>🏆 점수</b>모든 라운드 정답 1개 = 4점<br>1라운드 점수 + 대결 라운드 점수</div>
+  <div class="box"><b>⚖️ 동점이면</b>대결 라운드 점수가 높은 모둠이 앞섬<br>그래도 같으면 골든벨 예비 문제로 결정(선착순)</div>
+  <div class="box"><b>🙊 관람 예절</b>다른 모둠 경기 중에 정답을 외치면 그 문항은 점수 없음</div>
+</div>
+
+<nav class="nav">
+  <a class="btn prev" href="통과대작전_시작.html"><span class="tri">◀</span> 처음으로</a>
+  <div class="dots"><a href="통과대작전_시작.html" title="시작"></a><a class="on" href="통과대작전_진행방식.html" title="진행 방식"></a><a href="통과대작전_경기뽑기.html" title="대진표 추첨"></a><a href="통과대작전_화면진행.html" title="경기 진행"></a></div>
+  <a class="btn" href="통과대작전_경기뽑기.html">대진표 추첨 <span class="tri">▶</span></a>
+</nav>
+<script>
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown')location.href='통과대작전_경기뽑기.html';
+  if(e.key==='ArrowLeft'||e.key==='PageUp')location.href='통과대작전_시작.html';
+});
+</script>
+</body>
+</html>

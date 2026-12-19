@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>통과 대작전 · 화면 진행</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102438;color:#eef6ff;font-family:Malgun Gothic,Arial,sans-serif}
+header{padding:14px 3%;background:#19354d;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{margin:0;color:#8de3cf;font-size:30px}
+button,select,input{font:inherit;border:0;border-radius:8px;padding:10px 15px}
+button{background:#87d9c5;color:#102438;cursor:pointer;font-weight:bold}button:disabled{opacity:.4}
+button.ghost{background:#2a4c68;color:#eef6ff}
+select,input{background:#edf5fa;color:#102438}
+.spacer{flex:1}
+main{padding:20px 3%;display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.panel{background:#19354d;border-radius:16px;padding:24px}
+.question{font-size:clamp(26px,4vw,64px);font-weight:bold;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line}
+.hint{font-size:clamp(18px,2vw,30px);text-align:center;min-height:65px;color:#bcd8e9}
+.answer{color:#ffe28a;font-size:clamp(28px,3vw,48px);font-weight:bold;text-align:center;min-height:65px}
+.answer small{display:block;font-size:.5em;font-weight:normal}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.clock{font-size:44px;color:#ffe28a;font-variant-numeric:tabular-nums;text-align:center;margin:12px}
+small{color:#bcd8e9}
+#progress{font-size:18px}
+[hidden]{display:none!important}
+#prompt-card{text-align:center;padding:16px 0 24px}#prompt-card p{margin:0}
+#prompt-word{overflow-wrap:anywhere;font-size:clamp(38px,5vw,88px);font-weight:bold;line-height:1.15;margin:8px 0 22px}
+#taboo-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;list-style:none;margin:10px 0 0;padding:0}
+#taboo-list li{background:#102438;color:#ffe28a;border:1px solid #ffe28a;border-radius:8px;padding:4px 14px;font-size:clamp(22px,3vw,44px);font-weight:bold}
+aside h2{margin:0 0 4px;font-size:24px}
+.qrow{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:center;background:#102438;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:22px}
+.qrow .nm{font-weight:bold}.qrow .nm small{display:block;font-size:14px;font-weight:normal}
+.qrow .pt{text-align:right;color:#ffe28a;font-weight:bold}
+.step{display:inline-flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;padding:0;border-radius:50%;font-size:26px;line-height:1}
+.step button.minus{background:#2a4c68;color:#eef6ff}
+.step b{min-width:2.2em;text-align:center;font-size:1.15em;font-variant-numeric:tabular-nums}
+.step i{font-style:normal;color:#bcd8e9;font-size:.7em}
+.empty{color:#bcd8e9;text-align:center;padding:16px 6px;line-height:1.6}
+#saved{display:block;text-align:right;margin-top:6px}
+.overlay{position:fixed;inset:0;background:#081522f4;z-index:10;overflow:auto;padding:28px 4%}
+.overlay h2{text-align:center;color:#ffe28a;font-size:clamp(30px,3.6vw,54px);margin:0 0 6px}
+.overlay .sub{text-align:center;color:#bcd8e9;font-size:18px;margin-bottom:16px}
+table{width:min(1150px,100%);margin:0 auto;border-collapse:separate;border-spacing:0 8px;font-size:clamp(18px,1.8vw,26px)}
+th{color:#bcd8e9;font-weight:normal;font-size:.75em;padding:0 10px}
+td{background:#19354d;padding:10px 12px;text-align:center}
+td:first-child{border-radius:12px 0 0 12px;font-weight:bold}td:last-child{border-radius:0 12px 12px 0}
+td.tot{color:#ffe28a;font-size:1.3em;font-weight:bold}
+td select{font-size:.85em;padding:6px 8px}
+.ord{display:block;font-size:.6em;color:#bcd8e9}
+.overlay .controls{margin-top:16px}
+#rankList{width:min(900px,100%);margin:0 auto}
+.rk{display:grid;grid-template-columns:90px 1fr auto;align-items:center;gap:14px;background:#19354d;border-radius:16px;padding:12px 22px;margin:10px 0;font-size:clamp(22px,2.4vw,36px);animation:up .5s backwards}
+.rk .md{font-size:1.4em;text-align:center}.rk .sc{color:#ffe28a;font-weight:bold}
+.rk small{font-size:.5em;display:block}
+.rk.first{border:4px solid #ffe28a;box-shadow:0 0 30px #ffe28a66;font-size:clamp(28px,3.2vw,48px)}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.notice{text-align:center;color:#ffb3c7;font-size:20px;margin:8px 0;white-space:pre-line}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+body{padding-bottom:80px}
+.nav{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 24px;pointer-events:none;z-index:5}
+.nav>*{pointer-events:auto}
+.nav a.btn{display:flex;align-items:center;gap:10px;text-decoration:none;background:#2a4c68;color:#eef6ff;border-radius:999px;padding:11px 22px;font-weight:bold;font-size:20px;box-shadow:0 6px 16px #0006;transition:transform .15s}
+.nav a.btn:hover{transform:scale(1.07)}
+.nav .tri{font-size:24px}
+.dots{display:flex;gap:8px}
+.dots a{width:12px;height:12px;border-radius:6px;background:#ffffff44}
+.dots a.on{background:#ffe28a;width:32px}
+.nav .slot{width:190px}
+</style>
+<header>
+<h1>🔬 통과 대작전</h1>
+<label>학급 <select id="cls"></select></label>
+<label>모둠 수 <select id="num"><option>5</option><option selected>6</option><option>7</option></select></label>
+<label>라운드 <select id="round">
+<option>1 초성 퀴즈</option>
+<option>2 금지어</option>
+<option>3 몸으로 말해요</option>
+<option>4 골든벨</option>
+</select></label>
+<div class="spacer"></div>
+<button class="ghost" onclick="openBoard()">📊 점수판</button>
+<button class="ghost" onclick="openRank()">🏆 순위 발표</button>
+<button class="ghost" onclick="document.documentElement.requestFullscreen?.()">전체 화면</button>
+</header>
+<main>
+<section class="panel">
+<small id="progress"></small>
+<div class="question" id="q"></div>
+<div class="hint" id="hint"></div>
+<div class="answer" id="ans"></div>
+<section id="prompt-card" aria-label="제시어 카드" hidden>
+  <p><small>제시어</small></p>
+  <div id="prompt-word"></div>
+  <div id="forbidden-words" hidden><p><small>금지어</small></p><ul id="taboo-list"></ul></div>
+  <p style="margin-top:12px"><small id="prompt-rule"></small></p>
+</section>
+<div class="controls">
+<button id="prev" onclick="move(-1)">이전</button>
+<button id="reveal" onclick="reveal()">정답 공개</button>
+<button id="next" onclick="move(1)">다음</button>
+</div>
+<div class="clock" id="clock">00:20</div>
+<div class="controls" id="timer-controls">
+<button id="tA" data-s="20" onclick="start(+this.dataset.s)">20초 시작</button>
+<button id="tB" data-s="30" onclick="start(+this.dataset.s)">30초 시작</button>
+<button onclick="stop()">정지</button>
+</div>
+</section>
+<aside class="panel">
+<h2 id="qTitle">점수 입력</h2>
+<small id="qSub"></small>
+<div id="quick"></div>
+<small id="saved"></small>
+</aside>
+</main>
+
+<nav class="nav">
+  <a class="btn" href="통과대작전_경기뽑기.html"><span class="tri">◀</span> 대진표 추첨</a>
+  <div class="dots"><a href="통과대작전_시작.html" title="시작"></a><a href="통과대작전_진행방식.html" title="진행 방식"></a><a href="통과대작전_경기뽑기.html" title="대진표 추첨"></a><a class="on" href="통과대작전_화면진행.html" title="경기 진행"></a></div>
+  <span class="slot"></span>
+</nav>
+
+<div class="overlay" id="board" hidden>
+<h2>📊 모둠별 점수판</h2>
+<div class="sub">모든 정답 1개 = 4점 (초성 퀴즈 + 대결 게임) ·«–»는 아직 입력하지 않은 칸</div>
+<table><thead><tr><th>모둠</th><th>1라운드 초성 (12문항)</th><th>대결 게임</th><th>대결 정답 (6문항)</th><th>총점</th></tr></thead><tbody id="boardBody"></tbody></table>
+<div class="controls">
+<button onclick="loadDraw()">🎲 경기뽑기 결과 불러오기</button>
+<button onclick="openRank()">🏆 순위 발표</button>
+<button class="ghost" onclick="resetClass()">학급 점수 초기화</button>
+<button class="ghost" onclick="closeAll()">닫기</button>
+</div>
+</div>
+
+<div class="overlay" id="rank" hidden>
+<h2 id="rankTitle">🏆 최종 순위</h2>
+<div class="notice" id="rankNote"></div>
+<div id="rankList"></div>
+<div class="controls"><button class="ghost" onclick="openBoard()">📊 점수판</button><button class="ghost" onclick="closeAll()">닫기</button></div>
+</div>
+
+<script>
+const A=[[["기본량", "시간, 길이, 질량, 전류, 온도, 물질량, 광도처럼 자연 현상을 나타내는 기본이 되는 양", 0, "ㄱㅂㄹ"], ["판 구조론", "지구 표면이 여러 조각으로 나뉘어 움직이고, 그 경계에서 지진·화산 활동이 일어난다는 이론", 0, "ㅍ ㄱㅈㄹ"], ["이온 결합", "염화 나트륨처럼 (+)전하를 띤 입자와 (−)전하를 띤 입자 사이에 정전기적 인력이 작용해 형성되는 결합", 0, "ㅇㅇ ㄱㅎ"], ["목성", "태양계에서 가장 큰 행성", 1, "ㅁㅅ"], ["효소", "생명체 안에서 화학 반응이 빠르게 일어나도록 도와주는 생체촉매", 0, "ㅎㅅ"], ["자연선택", "생존과 번식에 유리한 형질을 가진 개체가 살아남아 자손을 더 많이 남기는 과정", 0, "ㅈㅇㅅㅌ"], ["중화 반응", "산과 염기가 만나 물을 생성하는 반응", 0, "ㅈㅎ ㅂㅇ"], ["무지개", "비가 갠 뒤 햇빛이 공기 중의 물방울을 지나며 여러 색으로 나뉘어 하늘에 둥글게 나타나는 띠", 1, "ㅁㅈㄱ"], ["먹이그물", "생태계에서 먹고 먹히는 관계가 그물처럼 복잡하게 얽혀 있는 것", 0, "ㅁㅇㄱㅁ"], ["전자기 유도", "코일을 통과하는 자기장의 세기가 변할 때 코일에 전류가 흐르는 현상", 0, "ㅈㅈㄱ ㅇㄷ"], ["빅데이터", "매우 많은 양의 데이터로, 분석하면 태풍의 경로 예측 등에 활용됨", 0, "ㅂㄷㅇㅌ"], ["치타", "육지에서 가장 빠르게 달리는 동물", 1, "ㅊㅌ"]], [["측정 표준", "재는 일의 기준이 되는 기본 단위에 대한 정의로, 그 값을 확인하는 장치도 포함됨", 0, "ㅊㅈ ㅍㅈ"], ["빅뱅 우주론", "약 138억 년 전 한 점에서 대폭발이 일어나 우주가 시작되었고 지금도 팽창한다는 이론", 0, "ㅂㅂ ㅇㅈㄹ"], ["공유 결합", "물 분자처럼 비금속 원소의 원자들이 전자쌍을 함께 나누어 가지며 형성하는 결합", 0, "ㄱㅇ ㄱㅎ"], ["토성", "태양계 행성 중 고리가 가장 뚜렷하게 보이는 행성", 1, "ㅌㅅ"], ["물질대사", "생명체에서 일어나는 모든 화학 반응", 0, "ㅁㅈㄷㅅ"], ["변이", "같은 생물종의 개체 사이에 나타나는 형질의 차이", 0, "ㅂㅇ"], ["산화", "물질이 산소를 얻거나 전자를 잃는 반응", 0, "ㅅㅎ"], ["오로라", "극지방의 밤하늘에 초록색, 붉은색 등의 빛이 커튼처럼 나타나는 현상", 1, "ㅇㄹㄹ"], ["생산자", "식물처럼 태양의 빛에너지를 이용해 스스로 양분을 만드는 생물", 0, "ㅅㅅㅈ"], ["신재생 에너지", "화석 연료를 변환해 이용하거나 햇빛, 물 등 재생이 가능한 에너지를 변환해 이용하는 에너지", 0, "ㅅㅈㅅ ㅇㄴㅈ"], ["사물 인터넷", "냉난방 기구, 조명 등 각종 물건에 센서와 통신 기능을 넣어 서로 정보를 주고받게 하는 기술", 0, "ㅅㅁ ㅇㅌㄴ"], ["블랙홀", "중력이 매우 강해 빛조차 빠져나올 수 없는 천체", 1, "ㅂㄹㅎ"]], [["센서", "자연계의 신호를 받아들여 전기 신호로 바꾸어 주는 장치", 0, "ㅅㅅ"], ["주기율표", "원소들을 원자 번호 순서와 화학적 성질을 기준으로 배열한 원소 분류표", 0, "ㅈㄱㅇㅍ"], ["지구시스템", "기권, 수권, 지권, 생물권 등이 서로 영향을 주고받으며 이루는 하나의 시스템", 0, "ㅈㄱㅅㅅㅌ"], ["금성", "두꺼운 이산화 탄소 대기의 온실 효과 때문에 태양계에서 표면 온도가 가장 높은 행성", 1, "ㄱㅅ"], ["세포막", "세포와 주변 환경을 구분하는 경계로, 세포 안팎의 물질 출입을 조절함", 0, "ㅅㅍㅁ"], ["화석", "지질 시대에 살았던 생물의 유해나 흔적이 지층 속에 남아 있는 것", 0, "ㅎㅅ"], ["염기", "수용액에서 수산화 이온을 내놓는 물질", 0, "ㅇㄱ"], ["은하수", "맑은 밤하늘에 강물처럼 길게 보이는, 우리은하의 수많은 별의 무리", 1, "ㅇㅎㅅ"], ["생태피라미드", "에너지양, 개체수 등이 상위 영양단계로 갈수록 줄어드는 형태를 그림으로 나타낸 것", 0, "ㅅㅌㅍㄹㅁㄷ"], ["핵발전", "우라늄 등의 핵연료가 핵분열할 때 발생하는 열에너지로 전기 에너지를 생산하는 방식", 0, "ㅎㅂㅈ"], ["감염병", "병원체가 몸에 들어와 증식하면서 생기는 질병", 0, "ㄱㅇㅂ"], ["다이아몬드", "탄소로만 이루어져 있으며 천연 광물 중 가장 단단한 보석", 1, "ㄷㅇㅇㅁㄷ"]], [["아날로그", "햇빛의 세기처럼 연속적으로 변하는 신호의 형태", 0, "ㅇㄴㄹㄱ"], ["스펙트럼", "햇빛이 프리즘을 통과할 때 나타나는 여러 가지 색의 띠", 0, "ㅅㅍㅌㄹ"], ["할로젠", "주기율표 17족에 속하며, 실온에서 2개의 원자가 결합한 분자로 존재하는 원소 무리", 0, "ㅎㄹㅈ"], ["화성", "표면의 흙에 산화 철이 많아 붉게 보여 '붉은 행성'이라고 불리는 행성", 1, "ㅎㅅ"], ["라이보솜", "아미노산을 연결해 단백질을 합성하는 세포소기관", 0, "ㄹㅇㅂㅅ"], ["삼엽충", "고생대 바다에서 번성했다가 고생대 말에 멸종한 대표적인 생물", 0, "ㅅㅇㅊ"], ["환원", "물질이 산소를 잃거나 전자를 얻는 반응", 0, "ㅎㅇ"], ["일식", "달이 태양을 가려 태양의 일부나 전체가 보이지 않는 현상", 1, "ㅇㅅ"], ["생태계평형", "생물의 종류, 개체수, 에너지의 이동이 안정적으로 유지되는 상태", 0, "ㅅㅌㄱㅍㅎ"], ["터빈", "발전소에서 바람, 물, 수증기의 힘으로 회전하며 발전기를 돌리는 날개 달린 장치", 0, "ㅌㅂ"], ["인공지능 로봇", "상황을 스스로 판단하며 자율적으로 움직이고, 센서와 정보를 주고받으며 행동을 배우는 기계", 0, "ㅇㄱㅈㄴ ㄹㅂ"], ["수은", "실온에서 액체 상태로 존재하는 금속 원소로, 예전에 체온계에 쓰였음", 1, "ㅅㅇ"]], [["디지털", "연속적으로 변하는 아날로그 신호와 달리 특정한 값을 갖는 신호의 형태", 0, "ㄷㅈㅌ"], ["초신성", "질량이 매우 큰 별이 일생의 마지막에 폭발하는 것으로, 이때 철보다 무거운 원소가 만들어짐", 0, "ㅊㅅㅅ"], ["원자가 전자", "원소의 화학적 성질을 결정하고 화학 결합에 관여하는 전자로, 알칼리 금속은 이것이 1개임", 0, "ㅇㅈㄱ ㅈㅈ"], ["메아리", "산에서 소리를 지르면 소리가 반사되어 되돌아와 들리는 현상", 1, "ㅁㅇㄹ"], ["마이토콘드리아", "생명활동에 필요한 에너지를 생성하는 세포호흡이 일어나는 세포소기관", 0, "ㅁㅇㅌㅋㄷㄹㅇ"], ["판게아", "고생대 말에 여러 대륙이 합쳐져 형성된 초대륙", 0, "ㅍㄱㅇ"], ["산성", "푸른색 리트머스 종이를 붉은색으로 변하게 하며, 수소 이온 때문에 나타나는 성질", 0, "ㅅㅅ"], ["정전기", "겨울철 스웨터를 벗을 때 '찌릿' 하고 튀는, 마찰로 생긴 전기", 1, "ㅈㅈㄱ"], ["개체군", "같은 지역에서 함께 생활하는 같은 종의 개체 무리", 0, "ㄱㅊㄱ"], ["에너지 효율", "공급한 전체 에너지에 대해 유용하게 사용한 에너지의 비율", 0, "ㅇㄴㅈ ㅎㅇ"], ["병원체", "세균, 바이러스처럼 감염병을 일으키는 원인체", 0, "ㅂㅇㅊ"], ["초음파", "사람이 들을 수 없을 만큼 진동수가 높은 소리로, 박쥐가 어두운 곳에서 길을 찾을 때 이용함", 1, "ㅊㅇㅍ"]], [["미시 세계", "원자 수준의 아주 작은 규모의 자연", 0, "ㅁㅅ ㅅㄱ"], ["우주 배경 복사", "우주 전역에서 고르게 관측되며 빅뱅 우주론을 뒷받침하는 결정적인 증거", 0, "ㅇㅈ ㅂㄱ ㅂㅅ"], ["알칼리 금속", "리튬, 나트륨, 칼륨처럼 수소를 제외한 1족 원소로, 석유 속에 넣어 보관함", 0, "ㅇㅋㄹ ㄱㅅ"], ["태양", "지구에서 가장 가까운 별", 1, "ㅌㅇ"], ["선택적 투과성", "세포막이 물질의 종류, 크기 등에 따라 물질의 이동 방식을 다르게 하는 특성", 0, "ㅅㅌㅈ ㅌㄱㅅ"], ["공룡", "중생대 육지에서 번성하다가 중생대 말에 멸종한 육상 파충류", 0, "ㄱㄹ"], ["중화열", "산과 염기를 섞을 때 용액의 온도를 높이는, 반응에서 발생하는 열", 0, "ㅈㅎㅇ"], ["번개", "구름 속에 쌓인 전기가 순간적으로 방전되며 하늘에서 번쩍이는 빛", 1, "ㅂㄱ"], ["분해자", "버섯, 곰팡이처럼 다른 생물의 사체나 배설물을 분해하여 양분을 얻는 생물", 0, "ㅂㅎㅈ"], ["엘니뇨", "무역풍이 약해져 동태평양 적도 부근 해역의 수온이 평상시보다 높아지는 현상", 0, "ㅇㄴㄴ"], ["연구 윤리", "과학자가 과학기술을 다루고 이용하면서 지켜야 할 원칙이나 행동 양식", 0, "ㅇㄱ ㅇㄹ"], ["은행나무", "공룡이 살던 중생대부터 모습이 크게 변하지 않아 '살아 있는 화석'이라고 불리는 나무", 1, "ㅇㅎㄴㅁ"]], [["어림", "키를 재지 않고 등을 대고 서서 비교하는 것처럼, 대강 짐작하여 헤아리는 것", 0, "ㅇㄹ"], ["핵융합", "가벼운 원자핵들이 합쳐져 더 무거운 원자핵이 되는 반응으로, 태양 에너지가 생성되는 원리", 0, "ㅎㅇㅎ"], ["규산염 광물", "산소와 규소로 이루어진 사면체를 기본 단위체로 하며, 지각을 이루는 암석의 대부분을 차지하는 광물", 0, "ㄱㅅㅇ ㄱㅁ"], ["질소", "공기 중에 가장 많이 들어 있는 기체(약 78 %)", 1, "ㅈㅅ"], ["활성화에너지", "화학 반응이 일어나는 데 필요한 최소한의 에너지로, 효소가 낮추어 줌", 0, "ㅎㅅㅎㅇㄴㅈ"], ["진화", "여러 세대를 거치면서 생물의 특성이 변하여 원래의 종과 다른 새로운 종이 생겨나는 과정", 0, "ㅈㅎ"], ["지시약", "리트머스 종이, 페놀프탈레인 용액처럼 색 변화로 산성과 염기성을 구별하는 물질", 0, "ㅈㅅㅇ"], ["드라이아이스", "이산화 탄소를 고체로 만든 것으로, 녹지 않고 바로 기체로 변하는 차가운 물질", 1, "ㄷㄹㅇㅇㅇㅅ"], ["군집", "일정한 지역에 사는 모든 개체군의 무리", 0, "ㄱㅈ"], ["지구 온난화", "온실 효과가 강화되어 전 세계의 평균 기온이 상승하는 현상", 0, "ㅈㄱ ㅇㄴㅎ"], ["지속가능한 발전", "현재 세대의 필요를 채우면서도 미래 세대가 누릴 환경과 자원을 해치지 않는 성장", 0, "ㅈㅅㄱㄴㅎ ㅂㅈ"], ["펭귄", "주로 남극 등 남반구에 살며, 날지 못하지만 헤엄을 잘 치는 새", 1, "ㅍㄱ"]]];
+const GB=[[["주기율표의 세로줄을 무엇이라고 하는가?", "족", "", 0], ["두 판이 서로 멀어지며 그 틈으로 마그마가 솟아올라 새로운 지각이 생성되는 판의 경계는?", "발산형 경계", "발산형도 정답", 0], ["번개가 친 뒤 천둥소리가 늦게 들리는 것은 빛과 소리 중 무엇이 더 빠르기 때문인가?", "빛", "", 1], ["세포소기관 중 아미노산을 연결해 단백질을 합성하는 것은?", "라이보솜", "", 0], ["빅뱅 이후 초기 우주에서 만들어진 두 원소는 수소와 무엇인가?", "헬륨", "He도 정답", 0], ["사람이 들을 수 없는 높은 소리(초음파)를 내어 어두운 곳에서 길을 찾는, 날아다니는 포유류는?", "박쥐", "", 1], ["지표면 근처에서 자유 낙하 하는 물체의 속력은 1초마다 약 몇 m/s씩 증가하는가?", "약 9.8 m/s", "질량과 관계없음", 0], ["DNA에서 아데닌(A)의 양과 항상 같은 양으로 들어 있는 염기는?", "타이민", "T도 정답", 0], ["산이 마그네슘 같은 금속과 반응할 때 발생하는 기체는?", "수소", "H₂도 정답", 0], ["공기가 없는 우주 공간에서 빛과 소리 중 전달되지 않는 것은?", "소리", "소리는 물질이 있어야 전달됨", 1], ["식량을 늘리려고 참새를 잡았더니 곡식을 먹는 이 곤충이 늘어나 오히려 식량 생산이 줄었다. 이 곤충은?", "메뚜기", "", 0], ["발전소에서 바람, 물, 수증기의 힘으로 회전하며 발전기를 돌리는 날개 달린 장치는?", "터빈", "", 0]], [["주기율표의 가로줄을 무엇이라고 하는가?", "주기", "", 0], ["히말라야산맥처럼 두 판이 서로 가까워지며 충돌해 습곡 산맥이 형성되는 판의 경계는?", "수렴형 경계", "수렴형도 정답", 0], ["우리가 흔히 '빨주노초파남보'라고 부르는 무지개의 색은 모두 몇 가지인가?", "7가지", "", 1], ["세포소기관 중 생명활동에 필요한 에너지를 생성하는 세포호흡이 일어나는 곳은?", "마이토콘드리아", "", 0], ["우주의 나이는 약 몇 년인가?", "약 138억 년", "", 0], ["태양계에서 가장 큰 행성은?", "목성", "", 1], ["단백질의 기본 단위체는?", "아미노산", "", 0], ["검은색 산화 구리(Ⅱ)를 알코올램프의 속불꽃에 넣어 가열하면 붉은색 구리로 변한다. 이때 산화 구리(Ⅱ)는 산화되는가, 환원되는가?", "환원", "산화 구리(Ⅱ)가 산소를 잃음", 0], ["생태계구성요소 중 빛, 공기, 온도, 물, 토양처럼 생물이 살아가는 데 영향을 미치는 환경은?", "비생물요소", "", 0], ["햇빛이 태양에서 지구까지 오는 데 걸리는 시간은 약 몇 분인가?", "약 8분", "약 8분 20초", 1], ["코일과 자석의 상대 운동으로 코일에 흐르는 전류를 무엇이라고 하는가?", "유도 전류", "", 0], ["인공지능과 함께 빅데이터를 저장하고 분석하는 데 이용되는, 계산 능력이 매우 뛰어난 컴퓨터는?", "슈퍼컴퓨터", "", 0]], [["온도의 기본 단위는?", "K", "켈빈도 정답 · °C(섭씨도)는 기본 단위가 아님", 0], ["기권에서 대류 현상이 일어나고 구름, 비, 눈 같은 기상 현상이 나타나는 층은?", "대류권", "", 0], ["연필심의 재료로, 다이아몬드와 같은 원소인 탄소로만 이루어진 물질은?", "흑연", "", 1], ["핵산의 기본 단위체로, 인산, 당, 염기가 하나씩 결합한 화합물은?", "뉴클레오타이드", "", 0], ["질량이 태양보다 훨씬 큰 별의 중심부에서 연속적인 핵융합 반응으로 최종적으로 만들어지는 원소는?", "철", "Fe도 정답", 0], ["우리나라가 2022년에 발사한, 우리나라 최초의 달 탐사선 이름은?", "다누리", "", 1], ["지구 주위를 공전하는 인공위성의 가속도는 어느 방향인가?", "지구 중심 방향", "중력 방향과 같음", 0], ["에디아카라 생물군 화석과 스트로마톨라이트가 발견되며, 지질 시대의 대부분을 차지하는 시대는?", "선캄브리아시대", "", 0], ["BTB 용액을 염기성 용액에 넣으면 무슨 색으로 변하는가?", "파란색", "", 0], ["우리 몸(성인)을 이루는 뼈는 모두 약 몇 개인가?", "약 206개", "", 1], ["지구가 흡수하고 방출하는 에너지양의 관계를 무엇이라고 하는가?", "열수지", "", 0], ["과학기술의 발전 과정에서 생기는 사회적·윤리적 문제들을 무엇이라고 하는가?", "과학 관련 사회적 쟁점", "SSI도 정답", 0]], [["전류의 기본 단위는?", "A", "암페어도 정답", 0], ["해수층 중 가장 위에 있으며, 바람에 의해 섞여 깊이에 따른 수온 변화가 거의 없는 층은?", "혼합층", "", 0], ["하늘이 파랗게 보이는 것은 햇빛 중 파란빛이 공기 입자에 부딪혀 사방으로 흩어지기 때문이다. 빛이 이렇게 흩어지는 현상은?", "산란", "", 1], ["RNA를 이루는 염기 중 DNA에는 없는 염기는?", "유라실", "U도 정답", 0], ["규산염 사면체의 중심부에 위치하는 원자는?", "규소", "Si도 정답", 0], ["떨어지는 사과를 보고 만유인력을 떠올렸다는 이야기로 유명한 영국의 과학자는?", "뉴턴", "", 1], ["물체의 질량과 속도를 곱한 물리량은?", "운동량", "", 0], ["고생대 말에 여러 대륙이 합쳐져 형성된 초대륙은?", "판게아", "", 0], ["산의 수용액에서 산성을 나타내는 공통적인 이온은?", "수소 이온", "H⁺도 정답", 0], ["공기 중에 가장 많이 들어 있는 기체는?", "질소", "N₂도 정답", 1], ["동물이 도로 등으로 끊어진 서식지 사이를 오갈 수 있도록 만든 통로는?", "생태 통로", "", 0], ["감염병을 정확하게 진단하는 데 이용하는 PCR 검사의 우리말 이름은?", "중합효소연쇄반응", "PCR도 정답", 0]], [["현대에 시간을 정밀하게 측정할 때 이용하는 시계는?", "세슘 원자시계", "원자시계도 정답", 0], ["지권 중 지구 전체 부피의 대부분을 차지하며, 고체 상태이지만 유동성이 있어 서서히 움직이는 층은?", "맨틀", "", 0], ["문어의 심장은 모두 몇 개인가?", "3개", "", 1], ["효소는 화학 반응이 일어나는 데 필요한 최소한의 에너지를 낮추어 반응을 빠르게 한다. 이 에너지는?", "활성화에너지", "", 0], ["헬륨, 네온, 아르곤처럼 다른 원소와 잘 반응하지 않는 비활성 기체는 몇 족 원소인가?", "18족", "", 0], ["지구에서 가장 큰 동물은?", "흰긴수염고래", "대왕고래도 정답", 1], ["물체가 받은 충격량은 무엇의 변화량과 같은가?", "운동량", "", 0], ["갈라파고스 제도에서 먹이 환경에 따라 부리 모양이 다른 여러 종으로 진화한 새는?", "핀치", "", 0], ["염기의 수용액에서 염기성을 나타내는 공통적인 이온은?", "수산화 이온", "OH⁻도 정답", 0], ["1기압에서 물이 끓는 온도는 몇 °C인가?", "100 °C", "", 1], ["태양 에너지가 생성되는 반응은?", "수소 핵융합 반응", "핵융합도 정답", 0], ["화석 연료의 연소를 이용해 산화 철에서 산소를 제거하고 순수한 철을 얻는 것을 무엇이라고 하는가?", "철의 제련", "제련도 정답", 0]], [["조선 시대에 태양의 위치 변화에 따른 그림자로 시간을 측정한 해시계는?", "앙부일구", "", 0], ["성층권의 높이 약 20~30 km 부근에 형성되어 있으며, 태양의 강한 자외선을 차단하는 층은?", "오존층", "", 0], ["태양계 행성 중 표면 온도가 가장 높은 행성은?", "금성", "두꺼운 이산화 탄소 대기의 온실 효과 때문", 1], ["DNA의 유전 정보를 이용해 RNA를 만드는 과정은?", "전사", "", 0], ["알칼리 금속의 원자가 전자 수는?", "1개", "", 0], ["1969년 아폴로 11호를 타고 달에 첫발을 내디딘 우주 비행사는?", "닐 암스트롱", "암스트롱도 정답", 1], ["달 표면에서의 중력은 지구의 약 몇 분의 1인가?", "약 6분의 1", "1/6도 정답", 0], ["공룡과 암모나이트가 번성했다가 말기에 멸종한 지질 시대는?", "중생대", "", 0], ["염산과 수산화 나트륨 수용액이 중화 반응 할 때 만들어지는 염은?", "염화 나트륨", "NaCl도 정답", 0], ["펭귄이 사는 곳은 남극과 북극 중 어디인가?", "남극", "야생 펭귄은 북극에 살지 않음", 1], ["온실 기체 중 온실 효과에 가장 크게 기여하는 기체는?", "수증기", "", 0], ["인위적인 탄소 배출량을 자연의 탄소 제거량 범위 안으로 줄여 대기 중 탄소 증가량이 0이 되는 상태는?", "탄소 중립", "", 0]], [["조선 시대 암행어사가 탐관오리의 속임수를 막으려고 가지고 다닌 자는?", "유척", "", 0], ["지권에서 액체 상태로 되어 있는 층은?", "외핵", "", 0], ["노벨 물리학상과 노벨 화학상을 모두 받은 폴란드 출신의 여성 과학자는?", "마리 퀴리", "퀴리 부인도 정답", 1], ["RNA에서 연속된 3개의 염기로 1개의 아미노산을 지정하는 유전부호는?", "코돈", "", 0], ["과산화 수소에 카탈레이스를 넣으면 발생하는 기체는?", "산소", "O₂도 정답", 0], ["곤충의 다리는 모두 몇 개인가?", "6개", "", 1], ["높이뛰기 매트는 충돌할 때 무엇을 길게 하여 사람이 받는 힘을 줄여 주는가?", "충돌 시간", "시간도 정답", 0], ["삼엽충이 번성했고, 말기에 판게아가 형성되며 많은 생물이 멸종한 지질 시대는?", "고생대", "", 0], ["페놀프탈레인 용액은 염기성 용액에서 무슨 색으로 변하는가?", "붉은색", "빨간색도 정답", 0], ["거미의 다리는 모두 몇 개인가?", "8개", "", 1], ["운동하는 물체가 가지는 운동 에너지와 위치 에너지의 합은?", "역학적 에너지", "", 0], ["에너지가 전환될 때 전환 전과 후의 에너지 총량이 같다는 법칙은?", "에너지 보존 법칙", "", 0]]];
+const TABOO=[[["세포", ["생명", "단위", "핵"], 0], ["지진", ["땅", "흔들림", "진도"], 0], ["나침반", ["방향", "자석", "북쪽"], 1], ["원소", ["주기율표", "원자", "물질"], 0], ["광합성", ["식물", "빛", "산소"], 0], ["망원경", ["별", "렌즈", "멀리"], 1], ["중력", ["지구", "끌어당기다", "떨어지다"], 0], ["산성비", ["비", "산성", "오염"], 0], ["에어컨", ["시원하다", "여름", "바람"], 1], ["화석 연료", ["석탄", "석유", "태우다"], 0], ["백신", ["주사", "예방", "면역"], 0], ["번개", ["천둥", "비", "번쩍"], 1]], [["DNA", ["유전", "이중나선", "염기"], 0], ["화산", ["용암", "마그마", "폭발"], 0], ["현미경", ["렌즈", "확대", "세포"], 1], ["금속", ["철", "전기", "광택"], 0], ["엽록체", ["광합성", "초록", "식물"], 0], ["자석", ["N극", "S극", "붙다"], 1], ["운동량", ["질량", "속도", "충돌"], 0], ["리트머스 종이", ["산성", "염기성", "색"], 0], ["태풍", ["바람", "비", "열대"], 1], ["생물다양성", ["종", "유전적", "생태계"], 0], ["인공지능", ["AI", "컴퓨터", "학습"], 0], ["별똥별", ["유성", "소원", "밤하늘"], 1]], [["원자", ["원자핵", "전자", "입자"], 0], ["맨틀", ["지각", "핵", "지구 내부"], 0], ["블랙홀", ["빛", "중력", "우주"], 1], ["반도체", ["규소", "전자 기기", "칩"], 0], ["마이토콘드리아", ["에너지", "세포호흡", "세포소기관"], 0], ["온도계", ["온도", "재다", "눈금"], 1], ["관성", ["버스", "그대로", "운동 상태"], 0], ["삼엽충", ["고생대", "화석", "바다"], 0], ["우주복", ["우주", "비행사", "산소"], 1], ["온실 효과", ["온실", "이산화 탄소", "따뜻하다"], 0], ["병원체", ["세균", "바이러스", "감염"], 0], ["얼음", ["물", "차갑다", "녹다"], 1]], [["핵산", ["DNA", "RNA", "뉴클레오타이드"], 0], ["해령", ["바다", "산맥", "발산형"], 0], ["지구본", ["지구", "둥글다", "지도"], 1], ["염화 나트륨", ["소금", "이온", "짜다"], 0], ["효소", ["촉매", "반응", "단백질"], 0], ["손전등", ["빛", "건전지", "어둠"], 1], ["자유 낙하 운동", ["떨어지다", "중력", "가속도"], 0], ["중화 반응", ["산", "염기", "물"], 0], ["냉장고", ["차갑다", "음식", "전기"], 1], ["발전기", ["전기", "자석", "코일"], 0], ["사물 인터넷", ["사물", "연결", "IoT"], 0], ["오로라", ["극지방", "빛", "밤하늘"], 1]], [["아미노산", ["단백질", "단위체", "펩타이드"], 0], ["오존층", ["자외선", "성층권", "오존"], 0], ["비눗방울", ["비누", "불다", "터지다"], 1], ["공유 결합", ["전자쌍", "비금속", "공유"], 0], ["세포호흡", ["포도당", "산소", "에너지"], 0], ["그림자", ["빛", "어둡다", "해"], 1], ["충격량", ["힘", "시간", "운동량"], 0], ["돌연변이", ["유전자", "변화", "DNA"], 0], ["천둥", ["번개", "소리", "구름"], 1], ["풍력 발전", ["바람", "날개", "전기"], 0], ["감염병", ["병원체", "전염", "질병"], 0], ["지문", ["손가락", "무늬", "범인"], 1]], [["뉴클레오타이드", ["DNA", "염기", "핵산"], 0], ["해구", ["깊다", "바다", "섭입"], 0], ["낙하산", ["하늘", "떨어지다", "공기"], 1], ["헬륨", ["풍선", "가볍다", "기체"], 0], ["핵", ["DNA", "세포", "유전물질"], 0], ["거울", ["반사", "비추다", "모습"], 1], ["가속도", ["속도", "변화", "빨라지다"], 0], ["페놀프탈레인 용액", ["붉은색", "염기성", "지시약"], 0], ["메아리", ["소리", "산", "반사"], 1], ["태양광 발전", ["태양", "빛", "전기"], 0], ["자율주행 자동차", ["운전", "스스로", "센서"], 0], ["북극곰", ["북극", "하얗다", "곰"], 1]], [["유전자", ["DNA", "형질", "유전"], 0], ["습곡 산맥", ["산", "충돌", "히말라야"], 0], ["소화기", ["불", "끄다", "화재"], 1], ["규소", ["반도체", "모래", "Si"], 0], ["확산", ["농도", "퍼지다", "향수"], 0], ["고드름", ["얼음", "겨울", "처마"], 1], ["안전띠", ["자동차", "매다", "사고"], 0], ["철의 제련", ["철", "산소", "용광로"], 0], ["일기 예보", ["날씨", "기상청", "비"], 1], ["에너지 전환", ["에너지", "바뀌다", "형태"], 0], ["빅데이터", ["데이터", "많다", "분석"], 0], ["달", ["밤", "지구", "보름"], 1]]];
+const ACTING=[[["화산 폭발", [], 0], ["자석", [], 0], ["롤러코스터", [], 1], ["로켓 발사", [], 0], ["버스 급정거", [], 0], ["줄다리기", [], 1], ["공룡", [], 0], ["바람개비", [], 0], ["재채기", [], 1], ["레몬", [], 0], ["손 씻기", [], 0], ["불꽃놀이", [], 1]], [["지진", [], 0], ["우주 비행사", [], 0], ["그네", [], 1], ["촛불 끄기", [], 0], ["높이뛰기", [], 0], ["썰매", [], 1], ["매머드", [], 0], ["물레방아", [], 0], ["하품", [], 1], ["비누 거품", [], 0], ["마스크", [], 0], ["연날리기", [], 1]], [["달에서 걷기", [], 0], ["정전기", [], 0], ["시소", [], 1], ["떨어지는 사과", [], 0], ["안전모", [], 0], ["스케이트", [], 1], ["현미경", [], 0], ["전등 끄기", [], 0], ["사진 찍기", [], 1], ["지렁이", [], 0], ["로봇", [], 0], ["수영", [], 1]], [["녹는 빙하", [], 0], ["번지 점프", [], 0], ["미끄럼틀", [], 1], ["인공위성", [], 0], ["에어백", [], 0], ["눈싸움", [], 1], ["낙타", [], 0], ["모닥불", [], 0], ["낚시", [], 1], ["양치질", [], 0], ["드론", [], 0], ["피아노", [], 1]], [["산불", [], 0], ["나무 심기", [], 0], ["줄넘기", [], 1], ["자전거", [], 0], ["체온 재기", [], 0], ["축구", [], 1], ["독수리 사냥", [], 0], ["분리수거", [], 0], ["박수", [], 1], ["전기 자동차", [], 0], ["백신 주사", [], 0], ["우산", [], 1]], [["홍수", [], 0], ["버섯", [], 0], ["팽이", [], 1], ["팔 굽혀 펴기", [], 0], ["줄자", [], 0], ["트램펄린", [], 1], ["메뚜기", [], 0], ["저울", [], 0], ["볼링", [], 1], ["가상 현실", [], 0], ["콘센트 뽑기", [], 0], ["스키", [], 1]], [["모래시계", [], 0], ["스마트폰", [], 0], ["배드민턴", [], 1], ["북극곰", [], 0], ["참새", [], 0], ["탁구", [], 1], ["해바라기", [], 0], ["물 끓이기", [], 0], ["팝콘", [], 1], ["쓰레기 줍기", [], 0], ["용암", [], 0], ["농구", [], 1]]];
+const DUELS=['금지어','몸으로 말해요','골든벨'], ICON=['🤐','🕺','🔔'];
+const ROUNDS=[
+  {name:'초성 퀴즈'},
+  {name:'금지어',duel:0,sets:TABOO,seconds:20,prepare:'맞히는 학생은 화면을 등지고, 설명하는 학생과 관람자는 화면을 보세요.',rule:'설명자는 제시어와 금지어를 말하지 않고 설명하세요.'},
+  {name:'몸으로 말해요',duel:1,sets:ACTING,seconds:20,prepare:'표현하는 학생과 관람자는 화면을 보세요. 맞히는 학생은 표현하는 학생을 보세요.',rule:'말과 소리 없이 몸짓으로 표현하세요.'},
+  {name:'골든벨',duel:2}
+];
+const MAXT=7, KEY='tonggwa2026v1';
+const $=id=>document.getElementById(id);
+let idx=0,timer=null,deadline=0,store={};
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+for(let i=1;i<=7;i++)$('cls').add(new Option(i+'반',i));
+const blank=()=>({n:6,cho:Array(MAXT).fill(null),game:Array(MAXT).fill(null),ord:Array(MAXT).fill(null),duel:Array(MAXT).fill(null)});
+function state(){const c=$('cls').value,s=store[c];if(!s||!['cho','game','ord','duel'].every(k=>Array.isArray(s[k])&&s[k].length===MAXT))store[c]=blank();return store[c]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));$('saved').textContent='저장됨 ✓'}catch(e){$('saved').textContent='⚠ 저장 실패: 새로고침하면 점수가 사라질 수 있어요'}}
+const R=()=>ROUNDS[$('round').selectedIndex];
+const ci=()=>Number($('cls').value)-1;
+const nz=v=>v===null?0:v;
+const total=t=>{const s=state();return nz(s.cho[t])*4+nz(s.duel[t])*4};
+
+/* ---------- 문제 화면 ---------- */
+function items(){const rd=R();if(rd.sets)return rd.sets[ci()];return rd.duel===2?GB[ci()]:A[ci()]}
+function tag(){const rd=R(),it=items()[idx];if(!it)return '';const f=rd.duel===2?it[3]:it[2];return f===1?' · 💡 과학 상식':''}
+function displayCard(config,card){
+  const open=Boolean(card);const [word,forbidden]=Array.isArray(card)?card:[card||'',[]];
+  $('prompt-card').hidden=!open;$('q').hidden=open;$('hint').hidden=open;$('ans').hidden=Boolean(config);
+  $('prompt-word').textContent=word;$('prompt-rule').textContent=open?config.rule:'';
+  $('forbidden-words').hidden=forbidden.length===0;
+  $('taboo-list').replaceChildren(...forbidden.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+  $('reveal').textContent=open?'가리기':config?'공개하고 '+config.seconds+'초 시작':'정답 공개';
+}
+function clockText(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function setTimers(a,b){$('tA').dataset.s=a;$('tA').textContent=a+'초 시작';$('tB').hidden=b===null;if(b!==null){$('tB').dataset.s=b;$('tB').textContent=b+'초 시작'}}
+function render(){
+  const rd=R(),config=rd.sets?rd:null,list=items();
+  stop();$('ans').innerHTML='';displayCard(config);
+  $('timer-controls').hidden=true;gbStage=0;
+  $('prev').disabled=idx===0;$('next').disabled=idx===list.length-1;
+  if(config){
+    $('clock').textContent=clockText(config.seconds);
+    $('progress').textContent=`${rd.name} 카드 ${idx+1} / ${list.length} · ${idx<6?'① 먼저 하는 모둠 (1~6번)':'② 나중에 하는 모둠 (7~12번)'}${tag()}`;
+    $('q').textContent='표현 준비';$('hint').textContent=config.prepare;
+  }else if(rd.duel===2){
+    $('clock').textContent='00:15';setTimers(15,null);
+    $('progress').textContent=`골든벨 문제 ${idx+1} / ${list.length}`+(idx>=6?' · 예비 문제(동점 결정용)':' · 두 모둠이 함께 풀어요')+tag();
+    $('q').textContent='문제 준비';$('hint').textContent='두 모둠은 종이와 펜을 준비하세요';
+    $('reveal').textContent='공개하고 15초 시작';
+  }else{
+    $('clock').textContent='00:20';setTimers(20,30);
+    $('progress').textContent=`초성 문제 ${idx+1} / ${list.length} · 선착순: 먼저 손 든 모둠이 답해요${tag()}`;
+    $('q').textContent='문제 준비';$('hint').textContent='정답을 알면 손을 들어요 · 먼저 손 든 모둠이 답해요';
+    $('reveal').textContent='공개하고 20초 시작';
+  }
+  renderQuick();
+}
+let gbStage=0;
+function reveal(){
+  const rd=R();
+  if(rd.sets){
+    if(!$('prompt-card').hidden){stop();$('clock').textContent=clockText(rd.seconds);displayCard(rd);return}
+    displayCard(rd,items()[idx]);start(rd.seconds,()=>displayCard(rd));return;
+  }
+  const it=items()[idx];
+  if(rd.duel===2&&gbStage===0){
+    gbStage=1;$('q').textContent=it[0];$('hint').textContent='15초 안에 종이에 답을 쓰세요';
+    $('reveal').textContent='정답 공개';start(15,()=>{$('hint').textContent='종이를 함께 들어 올리세요!'});return;
+  }
+  if(gbStage===0){
+    gbStage=1;$('q').textContent=it[3];$('hint').textContent=it[1];
+    $('reveal').textContent='정답 공개';start(20);return;
+  }
+  if(rd.duel===2){stop();gbStage=2;$('ans').innerHTML='';const b=document.createElement('div');b.textContent='정답: '+it[1];if(it[2]){const s=document.createElement('small');s.textContent=it[2];b.append(s)}$('ans').append(b)}
+  else{stop();gbStage=2;$('ans').textContent=it[0]}
+}
+function move(d){idx=Math.max(0,Math.min(items().length-1,idx+d));render()}
+
+/* ---------- 타이머 ---------- */
+let ac=null;
+function beep(){try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch(e){}}
+function stop(){clearInterval(timer);timer=null}
+function start(sec,onFinish){
+  stop();try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+  deadline=Date.now()+sec*1000;
+  function tick(){const n=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('clock').textContent=clockText(n);if(!n){stop();$('clock').textContent='시간 종료';onFinish?.();beep()}}
+  tick();timer=setInterval(tick,100);
+}
+
+/* ---------- 점수 입력 ---------- */
+function stepper(key,t,max){
+  const s=state(),w=document.createElement('span');w.className='step';
+  const mk=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;b.className=cls;b.onclick=fn;return b};
+  const v=document.createElement('b');v.textContent=s[key][t]===null?'–':s[key][t];
+  const unit=document.createElement('i');unit.textContent='/'+max;
+  w.append(mk('−','minus',()=>setVal(key,t,s[key][t]===null?0:Math.max(0,s[key][t]-1))),v,unit,mk('+','plus',()=>setVal(key,t,s[key][t]===null?1:Math.min(max,s[key][t]+1))));
+  return w;
+}
+function setVal(key,t,v){state()[key][t]=v;save();renderQuick();if(!$('board').hidden)renderBoard()}
+function teamLabel(t){const s=state(),g=s.game[t];return `${t+1}모둠`+(g===null?'':`<small>${ICON[g]} ${DUELS[g]}${s.ord[t]?(s.ord[t]===1?' · ① 먼저':' · ② 나중'):''}</small>`)}
+function renderQuick(){
+  const rd=R(),s=state(),box=$('quick');box.replaceChildren();
+  let teams=[],key,max;
+  if(rd.duel===undefined){teams=[...Array(s.n).keys()];key='cho';max=12;$('qTitle').textContent='초성 퀴즈 점수 입력';$('qSub').textContent='선착순으로 맞힌 모둠에 + (문항당 4점)'}
+  else{teams=[...Array(s.n).keys()].filter(t=>s.game[t]===rd.duel);key='duel';max=6;$('qTitle').textContent=`${ICON[rd.duel]} ${DUELS[rd.duel]} 점수 입력`;$('qSub').textContent='맞힌 문항 수를 + − 로 입력 (문항당 4점)'}
+  if(!teams.length){box.innerHTML='<div class="empty">이 게임에 나갈 모둠이 아직 없어요.<br>«📊 점수판»에서 대결 게임을 정하거나<br>경기뽑기 결과를 불러오세요.</div>';const b=document.createElement('button');b.textContent='🎲 경기뽑기 결과 불러오기';b.onclick=loadDraw;b.style.width='100%';box.append(b);return}
+  for(const t of teams){const row=document.createElement('div');row.className='qrow';const nm=document.createElement('span');nm.className='nm';nm.innerHTML=teamLabel(t);const pt=document.createElement('span');pt.className='pt';pt.textContent=total(t)+'점';row.append(nm,stepper(key,t,max),pt);box.append(row)}
+}
+
+/* ---------- 점수판 ---------- */
+function renderBoard(){
+  const s=state(),body=$('boardBody');body.replaceChildren();
+  for(let t=0;t<s.n;t++){
+    const tr=document.createElement('tr');const c=()=>{const td=document.createElement('td');tr.append(td);return td};
+    c().textContent=(t+1)+'모둠';
+    c().append(stepper('cho',t,12));
+    const sel=document.createElement('select');sel.add(new Option('– 정하기',''));DUELS.forEach((d,i)=>sel.add(new Option(ICON[i]+' '+d,i)));sel.value=s.game[t]===null?'':String(s.game[t]);
+    sel.onchange=()=>{s.game[t]=sel.value===''?null:Number(sel.value);s.ord[t]=null;save();renderBoard();renderQuick()};
+    const gtd=c();gtd.append(sel);if(s.ord[t]){const o=document.createElement('span');o.className='ord';o.textContent=s.ord[t]===1?'① 먼저':'② 나중';gtd.append(o)}
+    c().append(stepper('duel',t,6));
+    const tt=c();tt.className='tot';tt.textContent=total(t)+'점';
+    body.append(tr);
+  }
+}
+function openBoard(){closeAll();renderBoard();$('board').hidden=false}
+function closeAll(){$('board').hidden=true;$('rank').hidden=true}
+function loadDraw(){
+  let d=null;try{d=JSON.parse(localStorage.getItem('tonggwa-draw-v1'))}catch(e){}
+  if(!d||!Array.isArray(d.owner)||!Array.isArray(d.deck)||d.owner.every(x=>x===null)){alert('경기뽑기 결과를 찾지 못했어요.\n같은 컴퓨터의 같은 브라우저에서 경기뽑기를 먼저 하거나, 점수판에서 직접 정해 주세요.');return}
+  const s=state();
+  if(s.game.some(g=>g!==null)&&!confirm($('cls').value+'반에 이미 정한 대결 게임이 있어요. 경기뽑기 결과로 바꿀까요?'))return;
+  s.game.fill(null);s.ord.fill(null);
+  d.owner.forEach((t,i)=>{if(t!==null&&t<MAXT&&d.deck[i]){s.game[t]=d.deck[i].g;s.ord[t]=d.deck[i].o}});
+  save();renderQuick();if(!$('board').hidden)renderBoard();
+}
+function resetClass(){if(confirm($('cls').value+'반 점수와 대결 게임을 모두 지울까요?')){const n=state().n;store[$('cls').value]=Object.assign(blank(),{n});save();renderBoard();renderQuick()}}
+
+/* ---------- 순위 발표 ---------- */
+function openRank(){
+  closeAll();const s=state(),rows=[];
+  for(let t=0;t<s.n;t++)rows.push({t,tot:total(t),duel:nz(s.duel[t])});
+  rows.sort((a,b)=>b.tot-a.tot||b.duel-a.duel||a.t-b.t);
+  rows.forEach((r,i)=>{const p=rows[i-1];r.rank=p&&p.tot===r.tot&&p.duel===r.duel?p.rank:i+1});
+  const miss=[];for(let t=0;t<s.n;t++){if(s.cho[t]===null)miss.push(`${t+1}모둠 초성`);if(s.duel[t]===null)miss.push(`${t+1}모둠 대결`)}
+  const tops=rows.filter(r=>r.rank===1);
+  let note=miss.length?'⚠ 아직 입력하지 않은 칸: '+miss.join(', '):'';
+  if(tops.length>1)note+=(note?'\n':'')+'🔥 1위 동점! 골든벨 예비 문제로 우승 모둠을 가려요';
+  $('rankNote').textContent=note;
+  $('rankTitle').textContent=tops.length===1?`🏆 우승: ${tops[0].t+1}모둠!`:'🏆 최종 순위';
+  const list=$('rankList');list.replaceChildren();
+  [...rows].reverse().forEach((r,i)=>{
+    const d=document.createElement('div');d.className='rk'+(r.rank===1?' first':'');d.style.animationDelay=(i*.35)+'s';
+    const md=['🥇','🥈','🥉'][r.rank-1]||r.rank+'위';
+    const g=s.game[r.t];
+    d.innerHTML=`<span class="md">${md}</span><span>${r.t+1}모둠<small>초성 ${nz(s.cho[r.t])}개 · ${g===null?'대결':DUELS[g]} ${nz(s.duel[r.t])}개</small></span><span class="sc">${r.tot}점</span>`;
+    list.prepend(d);
+  });
+  $('rank').hidden=false;
+}
+
+$('cls').onchange=()=>{idx=0;$('num').value=state().n;closeAll();render()};
+$('num').onchange=()=>{state().n=Number($('num').value);save();renderQuick();if(!$('board').hidden)renderBoard()};
+$('round').onchange=()=>{idx=0;render()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+$('num').value=state().n;render();
+</script>
+</html>
